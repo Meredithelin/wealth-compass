@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b2230"/>
+      <stop offset="1" stop-color="#0e1117"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd23e"/>
+      <stop offset="1" stop-color="#f0b90b"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="url(#gold)" stroke-width="14"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#f0b90b" stroke-width="2" opacity="0.4"/>
+  <!-- 罗盘指针 -->
+  <polygon points="256,118 292,256 256,238 220,256" fill="url(#gold)"/>
+  <polygon points="256,394 220,256 256,274 292,256" fill="#6b7689"/>
+  <circle cx="256" cy="256" r="20" fill="#0e1117" stroke="url(#gold)" stroke-width="8"/>
+  <!-- 四个方位刻度 -->
+  <g fill="#f0b90b">
+    <rect x="251" y="86" width="10" height="26" rx="3"/>
+    <rect x="251" y="400" width="10" height="26" rx="3"/>
+    <rect x="86" y="251" width="26" height="10" rx="3"/>
+    <rect x="400" y="251" width="26" height="10" rx="3"/>
+  </g>
+</svg>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>财富罗盘 · 我的财富管理中心</title>
+
+<!-- PWA / 手机：可添加到主屏幕、全屏、离线可用 -->
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0e1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="财富罗盘">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="logo">🧭</span>
+    <div>
+      <h1>财富罗盘</h1>
+      <p class="slogan">专注净值 · 让钱为你工作</p>
+    </div>
+  </div>
+  <nav id="nav">
+    <button class="tab active" data-tab="dashboard">总览</button>
+    <button class="tab" data-tab="holdings">资产记录</button>
+    <button class="tab" data-tab="jars">六罐子</button>
+    <button class="tab" data-tab="advice">投资建议</button>
+    <button class="tab" data-tab="paths">赚钱路径</button>
+    <button class="tab" data-tab="mind">财富心法</button>
+    <button class="tab" data-tab="settings">设置</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ 总览 ============ -->
+  <section id="tab-dashboard" class="panel active">
+    <div class="row top-row">
+      <div class="card hero">
+        <div class="hero-label">净资产（人民币）</div>
+        <div class="hero-value" id="netWorth">--</div>
+        <div class="hero-sub">
+          <span id="netWorthChange"></span>
+          <span id="fxInfo" class="muted"></span>
+        </div>
+        <div class="hero-actions">
+          <button id="refreshBtn" class="btn primary">↻ 刷新行情</button>
+          <label class="toggle"><input type="checkbox" id="autoRefresh"> 每60秒自动刷新</label>
+          <span id="updateTime" class="muted"></span>
+        </div>
+        <div id="quoteErrors" class="errors"></div>
+      </div>
+      <div class="card">
+        <h3>资产配置</h3>
+        <div id="pieChart" class="chart-box"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>净资产曲线 <span class="muted small">每天打开自动记录一笔</span></h3>
+      <div id="lineChart" class="chart-box wide"></div>
+    </div>
+    <div class="card">
+      <h3>持仓明细</h3>
+      <div class="table-wrap"><table id="holdingsTable">
+        <thead><tr><th>资产</th><th>类别</th><th>数量/金额</th><th>现价</th><th>涨跌</th><th>市值(元)</th><th>占比</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <h3>今日建议 <span class="muted small">规则引擎自动生成</span></h3>
+      <div id="adviceTop"></div>
+      <p class="disclaimer" id="disclaimer1"></p>
+    </div>
+  </section>
+
+  <!-- ============ 资产记录 ============ -->
+  <section id="tab-holdings" class="panel">
+    <div class="card">
+      <h3>添加资产</h3>
+      <div class="form-grid">
+        <label>类别
+          <select id="hType">
+            <option value="crypto">加密货币（欧易等）</option>
+            <option value="stock">A股股票</option>
+            <option value="fund">场外基金（支付宝）</option>
+            <option value="cash">现金及货基（余额宝/银行卡）</option>
+            <option value="other">其他资产</option>
+          </select>
+        </label>
+        <label>代码 <input id="hCode" placeholder="如 BTC / sh600519 / 005827"></label>
+        <label>名称（现金类必填） <input id="hName" placeholder="如 余额宝"></label>
+        <label>数量/份额/金额 <input id="hQty" type="number" step="any" inputmode="decimal" placeholder="币数量、股数、基金份额或金额"></label>
+        <button id="addHolding" class="btn primary">＋ 添加</button>
+      </div>
+      <p class="muted small">说明：加密货币填币种代码（BTC、ETH…）；A股填 sh/sz + 6位代码；基金填 6 位代码（支付宝持仓页可查）；余额宝等货币基金直接按「现金及货基」填当前金额。币价行情实时抓取，但欧易余额需手动填数量。</p>
+    </div>
+    <div class="card">
+      <h3>已记录资产</h3>
+      <div id="holdingsErrors" class="errors"></div>
+      <div class="table-wrap"><table id="editTable">
+        <thead><tr><th>类别</th><th>代码</th><th>名称</th><th>数量/金额</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- ============ 六罐子 ============ -->
+  <section id="tab-jars" class="panel">
+    <div class="card">
+      <h3>六罐子管钱法 <span class="muted small">《有钱人和你想的不一样》核心管钱系统</span></h3>
+      <p>每月收入到账后，<b>先分配，再消费</b>。填入你的月收入（生活费+兼职+奖学金均摊），自动算出每个罐子该放多少：</p>
+      <div class="form-inline">
+        <label>我的月收入（元）<input id="jarIncome" type="number" min="0" step="100" inputmode="numeric"></label>
+        <button id="jarCalc" class="btn primary">分配</button>
+      </div>
+      <div id="jarGrid" class="jar-grid"></div>
+      <p class="muted">纪律比比例更重要：哪怕每个罐子只放 10 块钱，也要让分配这个动作每月发生。「财务自由罐」的钱只进不出，只用于投资。</p>
+    </div>
+  </section>
+
+  <!-- ============ 投资建议 ============ -->
+  <section id="tab-advice" class="panel">
+    <div class="card">
+      <h3>实时建议 <span class="muted small">基于你的持仓、收支与行情自动判断</span></h3>
+      <div id="metricsBar" class="metrics-bar"></div>
+      <div id="adviceList"></div>
+    </div>
+    <div class="card worldcup" id="worldcupCard"></div>
+    <p class="disclaimer" id="disclaimer2"></p>
+  </section>
+
+  <!-- ============ 赚钱路径 ============ -->
+  <section id="tab-paths" class="panel">
+    <div class="card">
+      <h3>赚钱路径库 <span class="muted small">面向在校学生 · 全部合法合规 · 收入量级按真实行情</span></h3>
+      <div id="pathFilters" class="chips"></div>
+      <div class="table-wrap"><table id="pathsTable">
+        <thead><tr><th>路径</th><th>怎么做</th><th>精力</th><th>风险</th><th>启动资金</th><th>收入量级</th><th>关键提醒</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="muted small">已剔除：赌球/博彩、刷单、代写代考、拉人头式代理等违法或灰产「路径」——它们不是收入，是负债。</p>
+    </div>
+  </section>
+
+  <!-- ============ 财富心法 ============ -->
+  <section id="tab-mind" class="panel">
+    <div class="card">
+      <h3>17 个财富档案 <span class="muted small">有钱人 vs 穷人的金钱蓝图 ·《有钱人和你想的不一样》</span></h3>
+      <div id="filesGrid" class="files-grid"></div>
+    </div>
+    <div class="card">
+      <h3>大师观点</h3>
+      <div id="mastersGrid" class="masters-grid"></div>
+    </div>
+    <div class="card">
+      <h3>金句</h3>
+      <ul id="quotesList" class="quotes"></ul>
+    </div>
+  </section>
+
+  <!-- ============ 设置 ============ -->
+  <section id="tab-settings" class="panel">
+    <div class="card">
+      <h3>收支设置 <span class="muted small">用于计算储蓄率与应急金覆盖月数</span></h3>
+      <div class="form-grid">
+        <label>月收入（元）<input id="setIncome" type="number" min="0" inputmode="numeric"></label>
+        <label>月支出（元）<input id="setExpense" type="number" min="0" inputmode="numeric"></label>
+      </div>
+      <button id="saveSettings" class="btn primary">保存设置</button>
+      <span id="saveMsg" class="muted"></span>
+    </div>
+    <div class="card">
+      <h3>数据备份与搬家 <span class="muted small">数据只存在本机，换设备靠这里同步</span></h3>
+      <p class="muted small">你的所有数据（持仓、收支、净值历史）只保存在<b>这台设备的浏览器里</b>，不会上传任何服务器，所以电脑和手机的数据是各自独立的。要把电脑的数据搬到手机，先在电脑「导出」，再到手机「导入」即可。</p>
+      <div class="form-inline" style="margin-top:12px">
+        <button id="exportBtn" class="btn primary">⬇ 导出备份</button>
+        <label class="btn">⬆ 导入备份<input id="importFile" type="file" accept="application/json,.json" hidden></label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>关于欧易 OKX</h3>
+      <p class="muted small">手机/网页版为公开静态站点，出于安全<b>不内置 OKX 密钥导入</b>（私钥放在公开页面有风险）。币价行情照常实时抓取，欧易里的持仓数量请到「资产记录」手动填写。需要一键导入余额，请用电脑上的本地版（server.py）。</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p id="disclaimer3"></p>
+  <p class="muted small">财富罗盘 · 数据全部存于本机浏览器 · 行情来源：OKX / CoinGecko / 腾讯财经 / 天天基金</p>
+</footer>
+
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
